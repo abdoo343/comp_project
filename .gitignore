@@ -1,1 +1,8 @@
-*.exe
+
+*.out
+*.o
+*.so
+
+
+e-closure
+main
