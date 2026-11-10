@@ -42,15 +42,15 @@ int main() {
         for (int i = 0; i < num_states; ++i) {
             if (nfa[current_state][i] == 1 && e_closure[i] == 0) {     //checks if there is a transtion from current state to i AND if there are unvisted states that have e_closure
                 e_closure[i] = 1;        //means the target is reachable
-                stack[++top] = i;        //adds a 
+                stack[++top] = i;        //i works like a bridge or a stepping stone when it is pushed that means we checked the state
             }
         }
     }
 
    
-    cout << "e-closure(" << target_state << ") = { ";
+    cout << "e-closure(" << target_state << ") = { ";    //prints the e_closure
     for (int i = 0; i < num_states; ++i) {
-        if (e_closure[i] == 1) {
+        if (e_closure[i] == 1) {      //checks if the state is reachable, if yes then it prints it
             cout << i << " ";
         }
     }
