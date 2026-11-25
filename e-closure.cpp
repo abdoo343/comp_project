@@ -1,12 +1,12 @@
 #include <iostream>
-#include <string.h>
+#include <string>
 using namespace std;
 
 
-const int MAX_STATES = 20;                    // the maximum number of states(size of array)
+const int MAX_STATES = 100;                    // the maximum number of states(size of array)
 
 // function that builds the NFA table directly from a Regular Expression and returns the last state number
-int buildNFA(string regex, int nfa[][MAX_STATES], int start_state) 
+int buildNFA(string regex, char nfa[][MAX_STATES], int start_state) 
 {
     int len = regex.length();
 
@@ -22,16 +22,16 @@ int buildNFA(string regex, int nfa[][MAX_STATES], int start_state)
             string right = regex.substr(i + 1);
 
             int s1 = start_state + 1;
-            nfa[start_state][s1] = 1;                  // epsilon branch to left side
+            nfa[start_state][s1] = 'E';                  // epsilon branch to left side
             int e1 = buildNFA(left, nfa, s1);
 
             int s2 = e1 + 1;
-            nfa[start_state][s2] = 1;                  // epsilon branch to right side
+            nfa[start_state][s2] = 'E';                  // epsilon branch to right side
             int e2 = buildNFA(right, nfa, s2);
 
             int end_state = e2 + 1;
-            nfa[e1][end_state] = 1;                    // merge left side
-            nfa[e2][end_state] = 1;                    // merge right side
+            nfa[e1][end_state] = 'E';                    // merge left side
+            nfa[e2][end_state] = 'E';                    // merge right side
             return end_state;
         }
     }
@@ -69,10 +69,10 @@ int buildNFA(string regex, int nfa[][MAX_STATES], int start_state)
             int inner_end = buildNFA(sub, nfa, inner_start);
             int after = inner_end + 1;
 
-            nfa[curr][inner_start] = 1;                // enter loop
-            nfa[curr][after] = 1;                      // skip loop (0 times)
-            nfa[inner_end][inner_start] = 1;           // repeat loop
-            nfa[inner_end][after] = 1;                 // exit loop
+            nfa[curr][inner_start] = 'E';                // enter loop
+            nfa[curr][after] = 'E';                      // skip loop (0 times)
+            nfa[inner_end][inner_start] = 'E';           // repeat loop
+            nfa[inner_end][after] = 'E';                 // exit loop
 
             curr = after;
         } 
@@ -91,7 +91,7 @@ int buildNFA(string regex, int nfa[][MAX_STATES], int start_state)
 }
 
 // Function to compute the epsilon-closure of a given state in an NFA
-void ce_closure(int num_states, int nfa[][MAX_STATES], int target_state, int e_closure[])
+void ce_closure(int num_states, char nfa[][MAX_STATES], int target_state, int e_closure[])
 {
      int stack[MAX_STATES];                    //the stack to perform depth search
     int top = -1;                             
@@ -105,7 +105,7 @@ void ce_closure(int num_states, int nfa[][MAX_STATES], int target_state, int e_c
 
         for (int i = 0; i < num_states; ++i) 
         {
-            if (nfa[current_state][i] == 1 && e_closure[i] == 0) //checks if there is a transtion from current state to i AND if there are unvisted states that have e_closure
+            if (nfa[current_state][i] == 'E' && e_closure[i] == 0) //checks if there is a transtion from current state to i AND if there are unvisted states that have e_closure
             {     
                 e_closure[i] = 1;             //marks the target is reachable
                 stack[++top] = i;             //it works like a bridge or a stepping stone when it is pushed that means we checked the state
@@ -113,6 +113,32 @@ void ce_closure(int num_states, int nfa[][MAX_STATES], int target_state, int e_c
         }
     }
 
+}
+
+// Function to draw the NFA transition diagram
+void drawNFA(int num_states, char nfa[][MAX_STATES])
+{
+    cout << "\n========= NDFSA Transition Diagram =========\n";
+    cout << "Start State : (0)\n";
+    cout << "Accept State: ((" << num_states - 1 << "))\n";
+    cout << "--------------------------------------------\n";
+
+    for (int u = 0; u < num_states; ++u) 
+    {
+        for (int v = 0; v < num_states; ++v) 
+        {
+            if (nfa[u][v] != 0) 
+            {
+                cout << "  (" << u << ") --[ ";
+                if (nfa[u][v] == 'E')
+                    cout << "eps";
+                else
+                    cout << nfa[u][v];
+                cout << " ]--> (" << v << ")\n";
+            }
+        }
+    }
+    cout << "============================================\n\n";
 }
 
 // Function to print the epsilon-closure of a given state
@@ -131,25 +157,16 @@ void out(int num_states, int target_state, int e_closure[])
 
 int main() 
 {
-    int num_states;                           //the number of states(chosen by the user)
-    cout << "Enter number of states: ";  
-    cin >> num_states;          
+    char nfa[MAX_STATES][MAX_STATES] = {0};    //the whole map of the automaton 
 
+    string regex;                             //the regular expression to be converted into NFA
+    cout << "Enter a regular expression: ";
+    cin >> regex;
 
-    int num_transitions;                      //the number of Epsilon transitions between states
-    cout << "Enter number of epsilon transitions: ";
-    cin >> num_transitions;
+    int last_state = buildNFA(regex, nfa, 0); //calls the function to build the NFA and returns the last state number
+    int num_states = last_state + 1;          //the total number of states in the NFA
 
-
-    int nfa[MAX_STATES][MAX_STATES] = {0};    //the whole map of the automaton 
-    cout << "Enter the epsilon transitions (from_state to_state) - states from 0 to " << num_states - 1 << ":\n";
-    for (int i = 0; i < num_transitions; ++i) //loop to get the transitions from the user and store them in the nfa array
-    {    
-        int u, v;                             //the loop variables to check for transitions between states     
-        cin >> u >> v;
-        nfa[u][v] = 1; 
-    }
-
+    drawNFA(num_states, nfa);                 //draws the NFA transition diagram
     
     int target_state;                         //the target state to find its epsilon-closure
     cout << "Enter the state to find its epsilon-closure: ";
