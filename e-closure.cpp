@@ -168,17 +168,24 @@ int main()
 
     drawNFA(num_states, nfa);                 //draws the NFA transition diagram
     
-    int target_state;                         //the target state to find its epsilon-closure
-    cout << "Enter the state to find its epsilon-closure: ";
-    cin >> target_state;
+    while (true)
+    {
+        int target_state;                     //the target state to find its epsilon-closure
+        cout << "Enter the state to find its epsilon-closure: ";
+        cin >> target_state;
 
+        if (target_state==-1)                 //exit the loop if the user enters -1
+        {             
+            cout << "Exiting the program." << endl;                  
+            break;
+        }
+        int e_closure[MAX_STATES] = {0};      //an array to store the epsilon-closure of the target state
    
-    int e_closure[MAX_STATES] = {0};          //an array to store the epsilon-closure of the target state
-   
-    ce_closure(num_states, nfa, target_state, e_closure); //calls the function to find the epsilon-closure of the target state
+        ce_closure(num_states, nfa, target_state, e_closure); //calls the function to find the epsilon-closure of the target state
 
-    //prints the e_closure
-    out(num_states, target_state, e_closure);
+        //prints the e_closure
+        out(num_states, target_state, e_closure);
+    }
 
     return 0;
 }
